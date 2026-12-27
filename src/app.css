@@ -16,6 +16,12 @@
 	--rib: #98a2b0;
 	--slot: #d3d8df;
 	--accent: #4f76b8;
+	--knob: #fff;
+	--done: #dcebe0;
+	--done-line: #86b496;
+	--done-text: #41694f;
+	--recess: inset 0 1px 3px rgb(83 96 122 / 0.28);
+	--raise: 0 1px 3px rgb(83 96 122 / 0.35), inset 0 0 0 1px rgb(255 255 255 / 0.7);
 }
 @media (prefers-color-scheme: dark) {
 	:root {
@@ -35,6 +41,12 @@
 		--rib: #7f8997;
 		--slot: #1c2026;
 		--accent: #9dbdf0;
+		--knob: #dde2e9;
+		--done: #2f4238;
+		--done-line: #55806a;
+		--done-text: #a6cfb6;
+		--recess: inset 0 1px 3px rgb(0 0 0 / 0.5);
+		--raise: 0 1px 3px rgb(0 0 0 / 0.5), inset 0 0 0 1px rgb(255 255 255 / 0.09);
 	}
 }
 * {
