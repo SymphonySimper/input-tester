@@ -4,80 +4,86 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mouse tester</title>
 <style>
-:root{color-scheme:light dark;--bg:#e8ecee;--ink:#1c2428;--dim:#5a676d;--body:#fbfcfc;--key:#f1f4f5;--line:#b9c3c8;
-  --left:#2f6bff;--right:#e4572e;--middle:#0b8f6a;--back:#8a4fd3;--forward:#b8367f}
-@media(prefers-color-scheme:dark){:root{--bg:#14191c;--ink:#e9eef0;--dim:#93a1a8;--body:#22292d;--key:#2a3237;--line:#48555c}}
+:root{color-scheme:light dark;--bg:#f5f6f8;--text:#38414f;--quiet:#667080;
+  --top:#fff;--bottom:#e9ecf0;--edge:#5b6777;--line:#bcc3cd;--shine:#fff;--shadow:#53607a;
+  --press-a:#c3d0e4;--press-b:#dce5f2;--wheel-a:#b4bcc8;--wheel-b:#f1f3f6;--rib:#98a2b0;--slot:#d3d8df;--arrow:#4f76b8}
+@media(prefers-color-scheme:dark){:root{--bg:#20242a;--text:#dde2e9;--quiet:#9aa4b2;
+  --top:#3a4049;--bottom:#2a2f37;--edge:#05070a;--line:#555d69;--shine:#454d58;--shadow:#000;
+  --press-a:#38506f;--press-b:#40536d;--wheel-a:#22262d;--wheel-b:#59616d;--rib:#7f8997;--slot:#1c2026;--arrow:#9dbdf0}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums;
-  display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:16px;min-height:480px;
-  padding:28px 24px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-#now{font-size:clamp(17px,2.2vw,26px);font-weight:600;letter-spacing:-.02em;margin:0;min-height:1.4em;text-align:center}
-svg{flex:1;min-height:0;width:100%;max-height:560px}
-.key{fill:var(--key);stroke:var(--line);stroke-width:2;transition:fill .12s}
-.key.on{fill:var(--c);stroke:var(--c);transition:none}
-.shell{fill:var(--body);stroke:var(--line);stroke-width:2}
-.slot{fill:var(--body)}
-.time{fill:#fff;font-size:19px;font-weight:600;text-anchor:middle}
-.notch{stroke:var(--dim);stroke-width:3;stroke-linecap:round}
-#wheel.on~g .notch{stroke:#fff}
-.arrow{fill:none;stroke:var(--line);stroke-width:5;stroke-linecap:round;stroke-linejoin:round;transition:stroke .25s}
-.arrow.on{stroke:var(--middle);transition:none}
-#stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,900px)}
-.stat{padding:0 14px;border-left:3px solid var(--line);min-width:0}
-.stat.on{border-color:var(--c)}
-.stat b{display:block;font-size:26px;line-height:1.2;font-weight:600}
-.stat span{display:block;color:var(--dim);font-size:13px;white-space:nowrap}
-.stat .name{color:var(--ink);font-size:14px}
-button{font:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 16px;cursor:pointer}
-button:hover{border-color:var(--ink)}
-button:focus-visible{outline:3px solid var(--left);outline-offset:2px}
-@media(max-width:700px){#stats{grid-template-columns:repeat(3,1fr);row-gap:14px}}
+body{background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(12px,4vh,36px);
+  padding:24px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none;
+  font:clamp(16px,2.2vh,20px)/1.4 system-ui,sans-serif}
+svg{width:100%;height:min(66vh,560px);min-height:0;overflow:visible}
+#now{margin:0;min-height:2.8em;text-align:center;text-wrap:balance;color:var(--text)}
+#now.idle{color:var(--quiet)}
+.outline{fill:none;stroke:var(--line);stroke-width:1.5}
+.press{opacity:0;transition:opacity .16s ease-out}
+.press.on{opacity:1;transition-duration:.04s}
+.dent{fill:none;stroke:var(--shadow);stroke-width:7;opacity:.32}
+.press.on+#ribs{stroke:var(--bg)}
+.side{transition:transform .16s ease-out}
+.side.on{transform:translateX(3px);transition-duration:.04s}
+.side rect{stroke:var(--line);stroke-width:1.3}
+.arrow{fill:none;stroke:var(--arrow);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .25s}
+.arrow.on{opacity:1;transition:none}
 </style>
-<h1 id="now" aria-live="off"></h1>
-<svg viewBox="0 0 300 460" role="img" aria-label="Mouse diagram that lights up as you press buttons">
-  <defs><clipPath id="shape"><rect x="32" y="12" width="236" height="436" rx="116"/></clipPath></defs>
-  <rect class="key" data-k="forward" x="20" y="212" width="30" height="50" rx="9"/>
-  <rect class="key" data-k="back" x="20" y="268" width="30" height="50" rx="9"/>
-  <rect class="shell" x="30" y="10" width="240" height="440" rx="118"/>
-  <g clip-path="url(#shape)">
-    <path class="key" data-k="left" d="M20 0H147V196H20Z"/>
-    <path class="key" data-k="right" d="M153 0H280V196H153Z"/>
-  </g>
-  <text class="time" data-t="left" x="78" y="136"></text>
-  <text class="time" data-t="right" x="222" y="136"></text>
-  <rect class="slot" x="121" y="38" width="58" height="140" rx="29"/>
-  <path class="arrow" id="up" d="M141 57l9-9 9 9"/>
-  <path class="arrow" id="down" d="M141 159l9 9 9-9"/>
-  <clipPath id="wclip"><rect x="134" y="68" width="32" height="80" rx="16"/></clipPath>
-  <rect class="key" id="wheel" data-k="middle" x="133" y="67" width="34" height="82" rx="17"/>
-  <g clip-path="url(#wclip)"><g id="notches"></g></g>
+<svg viewBox="-14 -8 208 332" role="img" aria-label="Mouse that shows which buttons are pressed">
+<defs>
+  <path id="body" d="M90 0C140 0 168 22 172 80C175 130 164 160 168 205C172 262 140 300 90 300C40 300 8 262 12 205C16 160 5 130 8 80C12 22 40 0 90 0Z"/>
+  <path id="lkey" d="M0 -4H90V128Q46 128 0 138Z"/>
+  <path id="rkey" d="M90 -4H180V138Q134 128 90 128Z"/>
+  <rect id="wheel" x="81" y="34" width="18" height="58" rx="9"/>
+  <clipPath id="in-body"><use href="#body"/></clipPath>
+  <clipPath id="in-left"><use href="#lkey"/></clipPath>
+  <clipPath id="in-right"><use href="#rkey"/></clipPath>
+  <clipPath id="in-wheel"><use href="#wheel"/></clipPath>
+  <filter id="ground" x="-40%" y="-80%" width="180%" height="260%"><feGaussianBlur stdDeviation="11"/></filter>
+  <filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter>
+  <linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--top)"/><stop offset="1" style="stop-color:var(--bottom)"/></linearGradient>
+  <linearGradient id="g-edge"><stop offset="0" style="stop-color:var(--edge);stop-opacity:.2"/><stop offset=".22" style="stop-color:var(--edge);stop-opacity:0"/><stop offset=".78" style="stop-color:var(--edge);stop-opacity:0"/><stop offset="1" style="stop-color:var(--edge);stop-opacity:.24"/></linearGradient>
+  <linearGradient id="g-press" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--press-a)"/><stop offset="1" style="stop-color:var(--press-b)"/></linearGradient>
+  <linearGradient id="g-wheel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wheel-a)"/><stop offset=".45" style="stop-color:var(--wheel-b)"/><stop offset="1" style="stop-color:var(--wheel-a)"/></linearGradient>
+</defs>
+<ellipse cx="90" cy="284" rx="76" ry="24" fill="var(--shadow)" opacity=".32" filter="url(#ground)"/>
+<g class="side" data-k="forward"><rect x="3" y="146" width="22" height="35" rx="6" fill="var(--bottom)"/><rect class="press" data-k="forward" x="3" y="146" width="22" height="35" rx="6" fill="var(--press-a)"/></g>
+<g class="side" data-k="back"><rect x="5" y="187" width="22" height="35" rx="6" fill="var(--bottom)"/><rect class="press" data-k="back" x="5" y="187" width="22" height="35" rx="6" fill="var(--press-a)"/></g>
+<use href="#body" fill="url(#g-body)"/>
+<g clip-path="url(#in-body)">
+  <g class="press" data-k="left"><g clip-path="url(#in-left)"><use href="#lkey" fill="url(#g-press)"/><use class="dent" href="#lkey" filter="url(#soft)"/></g></g>
+  <g class="press" data-k="right"><g clip-path="url(#in-right)"><use href="#rkey" fill="url(#g-press)"/><use class="dent" href="#rkey" filter="url(#soft)"/></g></g>
+  <rect width="180" height="300" fill="url(#g-edge)"/>
+  <path d="M0 139.5Q48 129.500 90 129.500T180 139.500" fill="none" stroke="var(--shine)" stroke-width="1.5" opacity=".8"/>
+  <path class="outline" d="M0 138Q48 128 90 128T180 138M90 0V128"/>
+  <use href="#body" fill="none" stroke="var(--shine)" stroke-width="5" opacity=".6"/>
+</g>
+<use class="outline" href="#body"/>
+<rect x="76" y="28" width="28" height="70" rx="14" fill="var(--slot)" stroke="var(--line)" stroke-width="1.2"/>
+<use href="#wheel" fill="url(#g-wheel)"/>
+<g clip-path="url(#in-wheel)">
+  <g class="press" data-k="middle"><use href="#wheel" fill="var(--arrow)" opacity=".55"/><use class="dent" href="#wheel" filter="url(#soft)"/></g>
+  <path id="ribs" stroke="var(--rib)" stroke-width="1.5" stroke-linecap="round"/>
+</g>
+<path class="arrow" id="up" d="M84.500 19l5.500-5 5.500 5"/>
+<path class="arrow" id="down" d="M84.500 107l5.500 5 5.500-5"/>
 </svg>
-<div id="stats"></div>
-<button id="reset" type="button">Reset counts</button>
+<p id="now" class="idle">Press any button</p>
 <script>
-const HOLD=300, $=s=>document.querySelector(s);
-const K={left:[1,'Left'],middle:[4,'Wheel click'],right:[2,'Right'],back:[8,'Back'],forward:[16,'Forward']};
-const S={}, scroll={up:0,down:0};
-let offset=0,target=0,scrollAt=-1e9,scrollDir='';
-const fmt=ms=>ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1)+' s';
-for(const [k,[bit,name]] of Object.entries(K)){
-  const el=document.createElement('div');el.className='stat';el.style.setProperty('--c',`var(--${k})`);
-  el.innerHTML=`<span class="name">${name}</span><b>0</b><span>Not pressed</span>`;$('#stats').append(el);
-  const key=$(`[data-k=${k}]`);key.style.setProperty('--c',`var(--${k})`);
-  S[k]={bit,name,el,key,num:el.children[1],info:el.children[2],label:$(`[data-t=${k}]`),down:false,at:0,until:0,n:0,last:null};
-}
-const sc=document.createElement('div');sc.className='stat';sc.style.setProperty('--c','var(--middle)');
-sc.innerHTML='<span class="name">Scroll</span><b>0</b><span></span>';$('#stats').append(sc);
-$('#notches').innerHTML=Array.from({length:10},(_,i)=>`<path class="notch" d="M143 ${52+i*12}h14"/>`).join('');
+const $=s=>document.querySelector(s);
+const buttons=[['left',1,'Left'],['middle',4,'Wheel click'],['right',2,'Right'],['back',8,'Back'],['forward',16,'Forward']]
+  .map(([k,bit,name])=>({bit,name,els:document.querySelectorAll(`[data-k=${k}]`),down:false,until:0}));
+const GAP=7,now=$('#now');
+let offset=0,target=0,scrollUntil=0,scrollDir='';
+$('#ribs').setAttribute('d',Array.from({length:12},(_,i)=>`M85 ${25+i*GAP}h10`).join(''));
 
 // "buttons" reports every button currently down, so combinations and missed releases stay correct.
 function sync(mask){
   const t=performance.now();
-  for(const s of Object.values(S)){
-    const d=!!(mask&s.bit);
-    if(d&&!s.down){s.down=true;s.at=t;s.until=t+90;s.n++}
-    else if(!d&&s.down){s.down=false;s.last=t-s.at}
+  for(const b of buttons){
+    const down=!!(mask&b.bit);
+    if(down&&!b.down)b.until=t+110; // keep very quick clicks visible
+    b.down=down;
   }
 }
 const stop=e=>e.preventDefault();
@@ -89,28 +95,25 @@ for(const n of ['contextmenu','auxclick','dragstart','selectstart'])addEventList
 addEventListener('blur',()=>sync(0));
 addEventListener('wheel',e=>{
   stop(e);if(!e.deltaY)return;
-  scrollDir=e.deltaY<0?'up':'down';scroll[scrollDir]++;scrollAt=performance.now();
-  target+=scrollDir==='up'?-12:12;
+  scrollDir=e.deltaY<0?'up':'down';scrollUntil=performance.now()+350;
+  target+=scrollDir==='up'?-GAP:GAP;
 },{passive:false});
-$('#reset').onclick=()=>{for(const s of Object.values(S)){s.n=0;s.last=null}scroll.up=scroll.down=0;scrollAt=-1e9};
 
-const set=(el,v)=>{if(el.textContent!==v)el.textContent=v};
 function draw(){
   const t=performance.now(),active=[];
-  for(const s of Object.values(S)){
-    const on=s.down||t<s.until,ms=t-s.at,held=s.down&&ms>=HOLD;
-    s.key.classList.toggle('on',on);s.el.classList.toggle('on',on);set(s.num,String(s.n));
-    set(s.info,s.down?(held?'Holding ':'Pressed ')+fmt(ms):s.last===null?'Not pressed':(s.last>=HOLD?'Held ':'Click ')+fmt(s.last));
-    if(s.label)set(s.label,held?(ms/1000).toFixed(1)+' s':'');
-    if(on)active.push(s.name+(held?' hold':''));
+  for(const b of buttons){
+    const on=b.down||t<b.until;
+    for(const el of b.els)el.classList.toggle('on',on);
+    if(on)active.push(b.name);
   }
-  const sOn=t-scrollAt<220;
-  $('#up').classList.toggle('on',sOn&&scrollDir==='up');$('#down').classList.toggle('on',sOn&&scrollDir==='down');
-  sc.classList.toggle('on',sOn);set(sc.children[1],String(scroll.up+scroll.down));
-  set(sc.children[2],`${scroll.up} up, ${scroll.down} down`);
-  if(sOn)active.push('Scroll '+scrollDir);
-  offset+=(target-offset)*.35;$('#notches').setAttribute('transform',`translate(0 ${offset%12})`);
-  set($('#now'),active.join(' + ')||'Press any mouse button');
+  const scrolling=t<scrollUntil;
+  $('#up').classList.toggle('on',scrolling&&scrollDir==='up');
+  $('#down').classList.toggle('on',scrolling&&scrollDir==='down');
+  if(scrolling)active.push('Scroll '+scrollDir);
+  offset+=(target-offset)*.3;$('#ribs').setAttribute('transform',`translate(0 ${offset%GAP})`);
+  const text=active.join(' + ')||'Press any button';
+  if(now.textContent!==text)now.textContent=text;
+  now.classList.toggle('idle',!active.length);
   requestAnimationFrame(draw);
 }
 draw();
