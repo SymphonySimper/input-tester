@@ -10,7 +10,8 @@ Shows which inputs of a device are pressed, with one page per device: mouse (`/`
 - Build links with `resolve()` from `$app/paths`: the site is served from a subpath.
 - Run `pnpm run lint`, `pnpm run check` and `pnpm run test` before committing, and test combinations in light and dark after visual changes.
 - Pushing to `main` deploys.
+- Dependabot opens weekly update PRs. `check.yml` runs the same checks on every PR.
 
 ## Commits
 
-Linux kernel style: `subsystem: summary`. Use `repo` for repository setup and conventions (e.g. `repo: add readme`), `treewide` for changes spanning the whole tree, and `mouse`, `keyboard`, `ui` or `ci` for those parts.
+Linux kernel style: `subsystem: summary`. Use `repo` for repository setup and conventions (e.g. `repo: add readme`), `treewide` for changes spanning the whole tree, and `mouse`, `keyboard`, `ui`, `ci` or `deps` for those parts.
