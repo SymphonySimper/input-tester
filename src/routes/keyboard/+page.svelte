@@ -4,13 +4,18 @@
 	import { HEIGHT, WIDTH, keys } from '#lib/keys.ts';
 	import { Pressed } from '#lib/pressed.svelte.ts';
 	import Readout from '#lib/Readout.svelte';
-	import Switch from '#lib/Switch.svelte';
 
 	/** Size of a one-unit key, the gap between keys, and how far a key travels. */
 	const U = 44;
 	const GAP = 5;
 	const TRAVEL = 2.5;
 	const PADDING = 16;
+
+	/** Size of the whole drawing, and the empty corner above the number pad. */
+	const FULL_W = WIDTH * U + PADDING * 2;
+	const FULL_H = HEIGHT * U + PADDING * 2 + TRAVEL;
+	const EDGE = PADDING + GAP / 2;
+	const corner = { x: 18.5 * U + EDGE, y: EDGE, w: 4 * U - GAP, h: U - GAP };
 
 	const names = new Map(keys.map((key) => [key.code, key.name]));
 	const pressed = new Pressed();
@@ -56,73 +61,91 @@
 	<meta name="description" content="See every key you press or hold, all at once." />
 </svelte:head>
 
-<svg
-	viewBox="{-PADDING - GAP / 2} {-PADDING - GAP / 2} {WIDTH * U + PADDING * 2} {HEIGHT * U +
-		PADDING * 2 +
-		TRAVEL}"
-	role="img"
-	aria-label="Keyboard that shows which keys are pressed"
->
-	<defs>
-		<filter id="ground" x="-10%" y="-60%" width="120%" height="260%">
-			<feGaussianBlur stdDeviation="12" />
-		</filter>
-		<linearGradient id="g-case" x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" style="stop-color: var(--bottom)" />
-			<stop offset="1" style="stop-color: var(--slot)" />
-		</linearGradient>
-		<linearGradient id="g-press" x1="0" y1="0" x2="0" y2="1">
-			<stop offset="0" style="stop-color: var(--press-a)" />
-			<stop offset="1" style="stop-color: var(--press-b)" />
-		</linearGradient>
-	</defs>
-	<g transform="translate({-PADDING - GAP / 2} {-PADDING - GAP / 2})">
-		<rect
-			class="ground"
-			x="20"
-			y={HEIGHT * U}
-			width={WIDTH * U + PADDING * 2 - 40}
-			height="40"
-			rx="20"
-			filter="url(#ground)"
-		/>
-		<rect
-			class="case"
-			width={WIDTH * U + PADDING * 2}
-			height={HEIGHT * U + PADDING * 2 + TRAVEL}
-			rx="18"
-		/>
-	</g>
-	{#each keys as key (key.code)}
-		{const w = $derived(key.w * U - GAP)}
-		{const h = $derived(key.h * U - GAP)}
-		<g transform="translate({key.x * U} {key.y * U})">
-			<rect class="well" y={TRAVEL} width={w} height={h} rx="7" />
-			<g
-				class={['cap', pressed.has(key.code) && 'on', marking && tested.has(key.code) && 'tested']}
-				style:--travel="{TRAVEL}px"
-			>
-				<rect class="face" width={w} height={h} rx="7" />
-				<rect class="done" width={w} height={h} rx="7" />
-				<circle class="done" cx={w - 7} cy="7" r="2" />
-				<rect class="tint" width={w} height={h} rx="7" />
-				<text class={{ small: key.label.length > 1 }} x={w / 2} y={h / 2}>{key.label}</text>
-			</g>
+<div class="keyboard" style:--w={FULL_W} style:--h={FULL_H}>
+	<svg
+		viewBox="{-EDGE} {-EDGE} {FULL_W} {FULL_H}"
+		role="img"
+		aria-label="Keyboard that shows which keys are pressed"
+	>
+		<defs>
+			<filter id="ground" x="-10%" y="-60%" width="120%" height="260%">
+				<feGaussianBlur stdDeviation="12" />
+			</filter>
+			<linearGradient id="g-case" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0" style="stop-color: var(--bottom)" />
+				<stop offset="1" style="stop-color: var(--slot)" />
+			</linearGradient>
+			<linearGradient id="g-press" x1="0" y1="0" x2="0" y2="1">
+				<stop offset="0" style="stop-color: var(--press-a)" />
+				<stop offset="1" style="stop-color: var(--press-b)" />
+			</linearGradient>
+		</defs>
+		<g transform="translate({-EDGE} {-EDGE})">
+			<rect
+				class="ground"
+				x="20"
+				y={HEIGHT * U}
+				width={WIDTH * U + PADDING * 2 - 40}
+				height="40"
+				rx="20"
+				filter="url(#ground)"
+			/>
+			<rect
+				class="case"
+				width={WIDTH * U + PADDING * 2}
+				height={HEIGHT * U + PADDING * 2 + TRAVEL}
+				rx="18"
+			/>
 		</g>
-	{/each}
-</svg>
-<Readout active={pressed.list.map((code) => names.get(code) ?? code)} idle="Press any key" />
-<div class="options">
-	<Switch bind:checked={marking} label="Mark tested keys" />
-	<button type="button" class={{ hidden: !marking || !tested.size }} onclick={() => tested.clear()}>
-		Clear
-	</button>
+		{#each keys as key (key.code)}
+			{const w = $derived(key.w * U - GAP)}
+			{const h = $derived(key.h * U - GAP)}
+			<g transform="translate({key.x * U} {key.y * U})">
+				<rect class="well" y={TRAVEL} width={w} height={h} rx="7" />
+				<g
+					class={[
+						'cap',
+						pressed.has(key.code) && 'on',
+						marking && tested.has(key.code) && 'tested'
+					]}
+					style:--travel="{TRAVEL}px"
+				>
+					<rect class="face" width={w} height={h} rx="7" />
+					<rect class="done" width={w} height={h} rx="7" />
+					<circle class="done" cx={w - 7} cy="7" r="2" />
+					<rect class="tint" width={w} height={h} rx="7" />
+					<text class={{ small: key.label.length > 1 }} x={w / 2} y={h / 2}>{key.label}</text>
+				</g>
+			</g>
+		{/each}
+	</svg>
+	<div
+		class="corner"
+		style:--x={corner.x}
+		style:--y={corner.y}
+		style:--cw={corner.w}
+		style:--ch={corner.h}
+	>
+		<button type="button" aria-pressed={marking} onclick={() => (marking = !marking)}>
+			<span class="light"></span>Mark tested
+		</button>
+		{#if marking && tested.size}
+			<button type="button" onclick={() => tested.clear()}>Clear</button>
+		{/if}
+	</div>
 </div>
+<Readout active={pressed.list.map((code) => names.get(code) ?? code)} idle="Press any key" />
 
 <style>
+	.keyboard {
+		position: relative;
+		container-type: inline-size;
+		width: min(100%, 1120px, (100vh - 240px) * var(--w) / var(--h));
+		aspect-ratio: var(--w) / var(--h);
+	}
 	svg {
-		width: min(100%, 1120px);
-		min-height: 0;
+		display: block;
+		width: 100%;
 		overflow: visible;
 	}
 	.ground {
@@ -187,30 +210,47 @@
 	.on text {
 		fill: var(--text);
 	}
-	.options {
+	/* Drawn units to pixels, so the buttons scale with the keys around them. */
+	.corner {
+		--unit: calc(100cqw / var(--w));
+		position: absolute;
+		left: calc(var(--x) * var(--unit));
+		top: calc(var(--y) * var(--unit));
+		width: calc(var(--cw) * var(--unit));
+		height: calc(var(--ch) * var(--unit));
+		display: flex;
+		justify-content: space-between;
+		font-size: calc(12 * var(--unit));
+	}
+	button {
 		display: flex;
 		align-items: center;
-		gap: 16px;
-		font-size: 15px;
-	}
-	.options > button {
-		padding: 6px 14px;
+		gap: 0.6em;
+		padding: 0 0.5em;
 		border: 0;
-		border-radius: 999px;
-		background: linear-gradient(var(--top), var(--bottom));
-		box-shadow: var(--raise);
-		color: var(--text);
+		border-radius: 0.6em;
+		background: none;
+		color: var(--quiet);
 		font: inherit;
 		cursor: pointer;
 	}
-	.options > button:active {
-		transform: translateY(1px);
+	button:hover,
+	button[aria-pressed='true'] {
+		color: var(--text);
 	}
-	.options > button:focus-visible {
+	button:focus-visible {
 		outline: 2px solid var(--accent);
-		outline-offset: 2px;
 	}
-	.options > .hidden {
-		visibility: hidden;
+	.light {
+		width: 0.7em;
+		height: 0.7em;
+		border-radius: 50%;
+		background: var(--slot);
+		box-shadow: inset 0 0 0 1px var(--line);
+		transition: background 0.2s;
+	}
+	[aria-pressed='true'] .light {
+		background: var(--light);
+		box-shadow: 0 0 0.5em var(--light);
 	}
 </style>
