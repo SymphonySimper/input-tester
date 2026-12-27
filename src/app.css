@@ -1,0 +1,59 @@
+:root {
+	color-scheme: light dark;
+	--bg: #f5f6f8;
+	--text: #38414f;
+	--quiet: #667080;
+	--top: #fff;
+	--bottom: #e9ecf0;
+	--edge: #5b6777;
+	--line: #bcc3cd;
+	--shine: #fff;
+	--shadow: #53607a;
+	--press-a: #c3d0e4;
+	--press-b: #dce5f2;
+	--wheel-a: #b4bcc8;
+	--wheel-b: #f1f3f6;
+	--rib: #98a2b0;
+	--slot: #d3d8df;
+	--accent: #4f76b8;
+}
+@media (prefers-color-scheme: dark) {
+	:root {
+		--bg: #20242a;
+		--text: #dde2e9;
+		--quiet: #9aa4b2;
+		--top: #3a4049;
+		--bottom: #2a2f37;
+		--edge: #05070a;
+		--line: #555d69;
+		--shine: #454d58;
+		--shadow: #000;
+		--press-a: #38506f;
+		--press-b: #40536d;
+		--wheel-a: #22262d;
+		--wheel-b: #59616d;
+		--rib: #7f8997;
+		--slot: #1c2026;
+		--accent: #9dbdf0;
+	}
+}
+* {
+	box-sizing: border-box;
+}
+html,
+body {
+	height: 100%;
+	margin: 0;
+}
+body {
+	background: var(--bg);
+	color: var(--text);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	user-select: none;
+	-webkit-user-select: none;
+	font:
+		clamp(16px, 2.2vh, 20px) / 1.4 system-ui,
+		sans-serif;
+}
